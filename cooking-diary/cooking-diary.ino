@@ -1,3 +1,11 @@
+// ============================================================
+// Cooking Diary
+// A toaster-shaped gadget that serves a recipe a day.
+// ESP32 T-Display pulls recipes from TheMealDB, a joystick
+// navigates, and an 8-LED NeoPixel strip shows recipe
+// difficulty and doubles as a cooking timer.
+// ============================================================
+
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
