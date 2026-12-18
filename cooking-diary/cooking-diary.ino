@@ -74,11 +74,13 @@ void loop() {
   int y = analogRead(PIN_Y);
   bool swDown = (digitalRead(PIN_SW) == LOW);
 
+  // Up/down moves the menu selection
   if (screen == MENU) {
     if (y < 1000 && !yActive)      { yActive = true; moveSel(-1); }
     else if (y > 3000 && !yActive) { yActive = true; moveSel(1); }
     else if (y > 1300 && y < 2700) { yActive = false; }
   }
+  // On a recipe: left/right changes recipe, up/down scrolls the text
   else if (screen == RECIPE) {
     if (x < 1000 && !xActive)      { xActive = true; stepMeal(-1); }
     else if (x > 3000 && !xActive) { xActive = true; stepMeal(1); }
@@ -114,6 +116,7 @@ void loop() {
   delay(20);
 }
 
+// Move the menu highlight, wrapping around the ends
 void moveSel(int d) { sel = (sel + d + MENU_LEN) % MENU_LEN; drawMenu(); }
 
 void stepMeal(int d) {
@@ -122,6 +125,7 @@ void stepMeal(int d) {
   showMeal();
 }
 
+// Scroll the recipe text, clamped so it never runs past the ends
 void scroll(int d) {
   int maxScroll = lineCount - 4; if (maxScroll < 0) maxScroll = 0;
   scrollLine += d;
@@ -130,12 +134,14 @@ void scroll(int d) {
   renderRecipe();
 }
 
+// Map a menu slot to a TheMealDB category.
 String catFor(int s) {
   if (s == 1) return "Breakfast";
   if (s == 2) return "Pasta";
   return "Beef";
 }
 
+// Handle a button press based on which screen we are on
 void handlePress() {
   if (screen == HOME) { screen = MENU; sel = 1; drawMenu(); }
   else if (screen == MENU) {
@@ -186,6 +192,7 @@ void loadCategory(String cat) {
   else drawMsg("No meals");
 }
 
+// Look up one full recipe by ID
 void showMeal() {
   drawMsg("Loading...");
   WiFiClientSecure client; client.setInsecure();
@@ -252,6 +259,7 @@ void renderRecipe() {
   tft.setCursor(182, 114); tft.print("<>  ^v");
 }
 
+// Word-wrap a string into `lines[]`
 void wrapIntoLines(const String& s, int maxChars) {
   lineCount = 0;
   int i = 0, len = s.length();
@@ -276,7 +284,7 @@ void drawHome() {
   tft.fillRect(16, 34, 208, 58, C_PINK);
   tft.drawRect(16, 34, 208, 58, C_INK);
   tft.setTextColor(C_INK, C_PINK); tft.setTextSize(3);
-  tft.setCursor((240 - 7 * 18) / 2, 40); tft.print("Cooking");
+  tft.setCursor((240 - 7 * 18) / 2, 40); tft.print("Cooking"); // centered
   tft.setCursor((240 - 5 * 18) / 2, 66); tft.print("Diary");
   int bx = 52, by = 98, bw = 136, bh = 26;
   tft.fillRect(bx, by, bw, bh, C_INK);
