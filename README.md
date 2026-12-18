@@ -4,7 +4,7 @@
 
 Cooking Diary is a toaster-shaped kitchen companion built on a LilyGo TTGO T-Display ESP32 with a joystick and an 8-LED NeoPixel stick. It pulls recipes from the free TheMealDB API and shows the ingredients and steps on the screen in a retro Mac-dialog style. You browse recipes by category (breakfast, lunch, dinner) with the joystick, and the NeoPixel shows each recipe's difficulty as a color. There is also a built-in cooking timer that counts down on the NeoPixel, draining from green to red as the time runs out. It was inspired by wanting cooking to feel like a small daily ritual you can actually see, wrapped in a cozy toaster shape.
 
-Link to blog: [blog post](https://ceydat709.github.io/coms3930-design-documentation/modules/module-5.html)
+Link to blog: [blog post](https://ceydat709.github.io/coms3930-design-documentation/modules/final-project.html)
 
 ## Project GIF
 ![Cooking Diary demo](images/demo.gif)
