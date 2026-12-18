@@ -1,4 +1,4 @@
-## Cooking Diary - Final Project ##
+# Cooking Diary - Final Project ##
 
 ## Project Summary
 
