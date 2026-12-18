@@ -18,12 +18,13 @@ Hardware:
 - Breadboard (half or mini size)
 - Joystick module (KY-023)
 - Adafruit NeoPixel Stick (8 x 5050 RGB LEDs)
-- Female-to-male jumper wires
+- Female-to-male jumper wires (at least 5) 
 - 3 wires soldered to the NeoPixel pads
 - 3D-printed toaster enclosure (STL files in `enclosure/`)
 
 Other (decoration):
 - Paint
+- Tape 
 
 ### Wiring
 - ESP32 3V3 → + rail, GND → – rail
@@ -49,19 +50,19 @@ Other (decoration):
 ### Config
 The file in this repo is set to my own settings, so near the top of the sketch change:
 - `ssid` / `password` to your WiFi network. If your WiFi is spotty or has sign-in issues, use a phone hotspot instead.
-- No API key is needed. TheMealDB's free test key (`1`) is already built into the request URLs.
+- No API key is needed. TheMealDB's free test key is the `1` in the `/api/json/v1/1/` endpoint URLs, already hardcoded in the sketch.
 
 ### Controls
 - Home screen: press the joystick to open the menu
 - Menu: joystick up/down to move, press to select (Breakfast, Lunch, Dinner, Timer). The close box in the top-left corner is the back button.
 - Recipe view: joystick left/right for the next/previous recipe, up/down to scroll the ingredients and steps, press to go back
 - NeoPixel: shows difficulty while browsing (green = easy, yellow = medium, red = hard), and glows pink when idle
-- Timer: set the minutes with joystick up/down, press to start, and the 8 LEDs drain from green to red as time runs out, then flash when done
+- Timer: set the minutes with joystick up/down, press to start, and the 8 LEDs drain from green to red as time runs out
 
-### Enclosure
-The 3D-printed toaster has two parts in `enclosure/`:
-- `toaster_body.stl` is the main body with the screen window, LED bar slot, joystick hole, button, USB-C cutout, and a wire slot under the USB-C
-- `back_panel.stl` is a detachable press-fit back panel for getting at the electronics
+### 3D-printed Enclosure
+The toaster has two parts in `enclosure/`:
+- `toaster_body.stl` is the body with the display window, LED bar slot, joystick hole, USB-C cutout, and a wire slot under the USB-C
+- `back_panel.stl` is a detachable back-panel to cover electronics
 
 ## References / Acknowledgments
 - [TheMealDB API](https://www.themealdb.com/api.php)
