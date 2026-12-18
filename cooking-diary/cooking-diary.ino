@@ -15,7 +15,8 @@ const int PIN_X = 39, PIN_Y = 32, PIN_SW = 33;
 #define C_INK  TFT_BLACK
 #define C_PINK 0xE5F9
 
-#define LED_PIN 25
+// --- NeoPixel strip ---
+#define LED_PIN 15
 #define LED_COUNT 8
 
 TFT_eSPI tft = TFT_eSPI();
