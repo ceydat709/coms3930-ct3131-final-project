@@ -13,10 +13,10 @@
 #include <TFT_eSPI.h>
 #include <Adafruit_NeoPixel.h>
 
-const char* ssid     = "iPhone";
+const char* ssid     = "iPhone";       // phone hotspot
 const char* password = "ceyda2024";
 
-const int PIN_X = 39, PIN_Y = 32, PIN_SW = 33;
+const int PIN_X = 39, PIN_Y = 32, PIN_SW = 33;  // joystick X, Y, click
 
 #define C_DESK 0xAD52
 #define C_WIN  0xCE34
@@ -55,7 +55,7 @@ unsigned long timerEndMs = 0, timerTotalMs = 0, lastFlash = 0;
 int lastShownSec = -1;
 bool flashOn = false;
 
-bool xActive = false, yActive = false;
+bool xActive = false, yActive = false;  // so one push counts once
 bool swWasDown = false;
 
 void setup() {
@@ -78,7 +78,7 @@ void loop() {
   if (screen == MENU) {
     if (y < 1000 && !yActive)      { yActive = true; moveSel(-1); }
     else if (y > 3000 && !yActive) { yActive = true; moveSel(1); }
-    else if (y > 1300 && y < 2700) { yActive = false; }
+    else if (y > 1300 && y < 2700) { yActive = false; }   // middle zone, ready for next push
   }
   // On a recipe: left/right changes recipe, up/down scrolls the text
   else if (screen == RECIPE) {
@@ -102,15 +102,15 @@ void loop() {
       else {
         timerLeds((float)remainMs / timerTotalMs);
         int totalSec = (remainMs + 999) / 1000;
-        if (totalSec != lastShownSec) { lastShownSec = totalSec; drawTimerRun(totalSec); }
+        if (totalSec != lastShownSec) { lastShownSec = totalSec; drawTimerRun(totalSec); }  // redraw clock once a second
       }
     }
     else {
-      if (millis() - lastFlash > 400) { lastFlash = millis(); flashOn = !flashOn; setLeds(flashOn ? 255 : 0, 0, 0); }
+      if (millis() - lastFlash > 400) { lastFlash = millis(); flashOn = !flashOn; setLeds(flashOn ? 255 : 0, 0, 0); }  // blink when done
     }
   }
 
-  if (swDown && !swWasDown) { swWasDown = true; handlePress(); }
+  if (swDown && !swWasDown) { swWasDown = true; handlePress(); }  // act on the press only
   else if (!swDown && swWasDown) { swWasDown = false; }
 
   delay(20);
@@ -134,7 +134,7 @@ void scroll(int d) {
   renderRecipe();
 }
 
-// Map a menu slot to a TheMealDB category.
+// Map a menu slot to a TheMealDB category
 String catFor(int s) {
   if (s == 1) return "Breakfast";
   if (s == 2) return "Pasta";
@@ -152,7 +152,7 @@ void handlePress() {
   else if (screen == RECIPE) { screen = MENU; drawMenu(); }
   else if (screen == TIMER) {
     if (tstate == T_SET) {
-      tstate = T_RUN;
+      tstate = T_RUN; // start the countdown
       timerTotalMs = (unsigned long)timerMinutes * 60000UL;
       timerEndMs = millis() + timerTotalMs;
       lastShownSec = -1;
@@ -170,6 +170,7 @@ void connectWiFi() {
   while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print("."); }
 }
 
+// Get every recipe in a category and keep their ids
 void loadCategory(String cat) {
   drawMsg("Loading...");
   mealCount = 0; mealIndex = 0;
@@ -179,7 +180,7 @@ void loadCategory(String cat) {
   if (http.GET() == 200) {
     String payload = http.getString();
     JsonDocument filter;
-    filter["meals"][0]["idMeal"] = true;
+    filter["meals"][0]["idMeal"] = true;   // keep only the ids
     JsonDocument doc;
     deserializeJson(doc, payload, DeserializationOption::Filter(filter));
     for (JsonObject m : doc["meals"].as<JsonArray>()) {
@@ -200,6 +201,7 @@ void showMeal() {
   http.begin(client, "https://www.themealdb.com/api/json/v1/1/lookup.php?i=" + String(mealIds[mealIndex]));
   if (http.GET() == 200) {
     String payload = http.getString();
+    // Filter down to the fields
     JsonDocument filter;
     filter["meals"][0]["strMeal"] = true;
     filter["meals"][0]["strInstructions"] = true;
@@ -215,7 +217,7 @@ void showMeal() {
     const char* instr = doc["meals"][0]["strInstructions"];
 
     String body = String(name) + "\n\nINGREDIENTS\n";
-    int ing = 0;
+    int ing = 0;   // count ingredients for difficulty
     for (int i = 1; i <= 20; i++) {
       sprintf(key, "strIngredient%d", i); const char* s = doc["meals"][0][key];
       sprintf(key, "strMeasure%d", i);    const char* m = doc["meals"][0][key];
@@ -230,10 +232,11 @@ void showMeal() {
     if (instr) body += instr;
     body.replace("\r", "");
 
+    // Difficulty by ingredient count -> label and LED color
     curDiff = ing <= 6 ? "Easy" : ing <= 10 ? "Medium" : "Hard";
-    if (ing <= 6)       setLeds(0, 255, 0);
-    else if (ing <= 10) setLeds(255, 170, 0);
-    else                setLeds(255, 0, 0);
+    if (ing <= 6)       setLeds(0, 255, 0);    // green
+    else if (ing <= 10) setLeds(255, 170, 0);  // yellow
+    else                setLeds(255, 0, 0);     // red
 
     wrapIntoLines(body, 17);
     scrollLine = 0;
@@ -246,7 +249,7 @@ void renderRecipe() {
   drawWindow("Recipe", false);
   tft.setTextColor(C_INK, C_WIN); tft.setTextSize(2);
   int y = 34;
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 4; k++) {   // 4 lines fit at a time
     int idx = scrollLine + k;
     if (idx >= lineCount) break;
     tft.setCursor(12, y); tft.print(lines[idx]);
@@ -259,7 +262,7 @@ void renderRecipe() {
   tft.setCursor(182, 114); tft.print("<>  ^v");
 }
 
-// Word-wrap a string into `lines[]`
+// Word-wrap a string into `lines[]`, breaking on spaces
 void wrapIntoLines(const String& s, int maxChars) {
   lineCount = 0;
   int i = 0, len = s.length();
@@ -271,7 +274,7 @@ void wrapIntoLines(const String& s, int maxChars) {
     while (j < segEnd && lineCount < MAX_LINES) {
       int end = j + maxChars;
       if (end >= segEnd) end = segEnd;
-      else { int b = end; while (b > j && s[b] != ' ') b--; if (b > j) end = b; }
+      else { int b = end; while (b > j && s[b] != ' ') b--; if (b > j) end = b; }  // back up to a space
       lines[lineCount++] = s.substring(j, end);
       j = (end < segEnd && s[end] == ' ') ? end + 1 : end;
     }
@@ -291,7 +294,7 @@ void drawHome() {
   tft.drawRect(bx + 2, by + 2, bw - 4, bh - 4, C_WIN);
   tft.setTextColor(C_WIN, C_INK); tft.setTextSize(2);
   tft.setCursor(bx + (bw - 5 * 12) / 2, by + (bh - 16) / 2); tft.print("PRESS");
-  setLeds(255, 60, 120);
+  setLeds(255, 60, 120);  // idle pink
 }
 
 void drawMenu() {
@@ -300,7 +303,7 @@ void drawMenu() {
   int y = 38;
   for (int i = 1; i < MENU_LEN; i++) {
     bool on = (i == sel);
-    if (on) { tft.fillRect(12, y - 3, 216, 20, C_INK); tft.setTextColor(C_WIN, C_INK); }
+    if (on) { tft.fillRect(12, y - 3, 216, 20, C_INK); tft.setTextColor(C_WIN, C_INK); }  // highlight = inverted
     else    { tft.setTextColor(C_INK, C_WIN); }
     tft.setCursor(20, y); tft.print(menuItems[i]);
     y += 22;
@@ -347,6 +350,7 @@ void drawTimerDone() {
   tft.setCursor(70, 112); tft.print("press to exit");
 }
 
+// Light the strip in proportion to time left, green -> yellow -> red
 void timerLeds(float frac) {
   int lit = (int)ceil(frac * LED_COUNT);
   uint8_t r, g, b;
@@ -358,13 +362,14 @@ void timerLeds(float frac) {
   strip.show();
 }
 
+// Retro Mac-style window: frame, striped title bar, close box, title
 void drawWindow(const char* title, bool backSel) {
   tft.fillScreen(C_DESK);
   tft.fillRect(6, 6, 228, 123, C_WIN);
   tft.drawRect(6, 6, 228, 123, C_INK);
   tft.drawRect(8, 8, 224, 119, C_INK);
-  for (int yy = 12; yy <= 24; yy += 3) tft.drawFastHLine(26, yy, 190, C_INK);
-  tft.fillRect(12, 12, 12, 12, backSel ? C_INK : C_WIN);
+  for (int yy = 12; yy <= 24; yy += 3) tft.drawFastHLine(26, yy, 190, C_INK);  // title-bar stripes
+  tft.fillRect(12, 12, 12, 12, backSel ? C_INK : C_WIN);   // close box (filled = selected)
   tft.drawRect(12, 12, 12, 12, C_INK);
   if (title[0]) {
     int tw = strlen(title) * 6 + 10;
