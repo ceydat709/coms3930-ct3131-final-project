@@ -52,6 +52,12 @@ The file in this repo is set to my own settings, so near the top of the sketch c
 - `ssid` / `password` to your WiFi network. If your WiFi is spotty or has sign-in issues, use a phone hotspot instead.
 - No API key is needed. TheMealDB's free test key is the `1` in the `/api/json/v1/1/` endpoint URLs, already hardcoded in the sketch.
 
+### 3D-printed Enclosure
+The toaster has two parts in `enclosure/`:
+- `toaster_body.stl` is the body with the display window, LED bar slot, joystick hole, USB-C cutout, and a wire slot under the USB-C
+- `back_panel.stl` is a detachable back-panel to cover electronics
+
+## How It Works
 ### Controls
 - Home screen: press the joystick to open the menu
 - Menu: joystick up/down to move, press to select (Breakfast, Lunch, Dinner, Timer). The close box in the top-left corner is the back button.
@@ -59,10 +65,6 @@ The file in this repo is set to my own settings, so near the top of the sketch c
 - NeoPixel: shows difficulty while browsing (green = easy, yellow = medium, red = hard), and glows pink when idle
 - Timer: set the minutes with joystick up/down, press to start, and the 8 LEDs drain from green to red as time runs out
 
-### 3D-printed Enclosure
-The toaster has two parts in `enclosure/`:
-- `toaster_body.stl` is the body with the display window, LED bar slot, joystick hole, USB-C cutout, and a wire slot under the USB-C
-- `back_panel.stl` is a detachable back-panel to cover electronics
 
 ## References / Acknowledgments
 - [TheMealDB API](https://www.themealdb.com/api.php)
